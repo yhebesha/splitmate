@@ -27,7 +27,7 @@ CREATE TABLE expenses(
   group_id     INTEGER NOT NULL REFERENCES groups(id),
   paid_by      INTEGER NOT NULL REFERENCES users(id),
   description  TEXT NOT NULL,
-  amount_cents INTEGER NOT NULL CHECK (amount_cents >= 0),
+  amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
   expense_date DATE NOT NULL DEFAULT CURRENT_DATE,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -44,7 +44,7 @@ CREATE TABLE settlements (
   group_id     INTEGER NOT NULL REFERENCES groups(id),
   from_user_id INTEGER NOT NULL REFERENCES users(id),
   to_user_id   INTEGER NOT NULL REFERENCES users(id),
-  amount_cents INTEGER NOT NULL CHECK (amount_cents >= 0),
+  amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK (from_user_id <> to_user_id)
 );
