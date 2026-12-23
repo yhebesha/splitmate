@@ -1,10 +1,16 @@
 const express = require('express');
+const pool = require('./db');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT;
 
 app.get('/', (req, res) => {
   res.json({ message: 'Hello from SplitMate' });
+});
+
+app.get('/groups', async (req, res) => {
+  const result = await pool.query('SELECT * FROM groups');
+  res.json(result.rows);
 });
 
 app.listen(PORT, () => {
