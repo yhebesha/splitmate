@@ -9,8 +9,13 @@ app.get('/', (req, res) => {
 });
 
 app.get('/groups', async (req, res) => {
-  const result = await pool.query('SELECT * FROM groups');
-  res.json(result.rows);
+  try {
+    const result = await pool.query('SELECT * FROM groups');
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Could not load groups' });
+  }
 });
 
 app.listen(PORT, () => {
