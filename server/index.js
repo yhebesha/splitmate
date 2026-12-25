@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('./db');
 
 const app = express();
+app.use(express.json());
 const PORT = process.env.PORT;
 
 app.get('/', (req, res) => {
@@ -32,6 +33,23 @@ app.get('/groups/:id', async (req, res) => {
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Could not load group' });
+    }
+});
+
+app.post('/groups', async (req, res) => {
+    try {
+        const { name, created_by } = req.body;
+        if (typeof name !== 'string' || name.trim() === '') {
+            return res.status(400).json({ error: 'Group name is required' });
+        }
+        const result = await pool.query(
+            'INSERT INTO groups (name, created_by) VALUES ($1, $2) RETURNING *',
+            [name, created_by]
+        );
+        res.status(201).json(result.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Could not create group' });
     }
 });
 
