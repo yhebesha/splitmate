@@ -37,19 +37,34 @@ app.get('/groups/:id', async (req, res) => {
 });
 
 app.post('/groups', async (req, res) => {
+    const { name, created_by } = req.body;
+    if (typeof name !== 'string' || name.trim() === '') {
+        return res.status(400).json({ error: 'Group name is required' });
+    }
+
+    const client = await pool.connect();
     try {
-        const { name, created_by } = req.body;
-        if (typeof name !== 'string' || name.trim() === '') {
-            return res.status(400).json({ error: 'Group name is required' });
-        }
-        const result = await pool.query(
+        await client.query('BEGIN');
+
+        const result = await client.query(
             'INSERT INTO groups (name, created_by) VALUES ($1, $2) RETURNING *',
             [name, created_by]
         );
-        res.status(201).json(result.rows[0]);
+        const group = result.rows[0];
+
+        await client.query(
+            'INSERT INTO group_members (group_id, user_id) VALUES ($1, $2)',
+            [group.id, created_by]
+        );
+
+        await client.query('COMMIT');
+        res.status(201).json(group);
     } catch (err) {
+        await client.query('ROLLBACK');
         console.error(err);
         res.status(500).json({ error: 'Could not create group' });
+    } finally {
+        client.release();
     }
 });
 
