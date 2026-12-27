@@ -68,6 +68,29 @@ app.post('/groups', async (req, res) => {
     }
 });
 
+app.get('/groups/:id/expenses', async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: 'Group id must be a positive whole number' });
+    }
+
+    try {
+        const result = await pool.query(
+            `SELECT expenses.id, expenses.description, expenses.amount_cents,
+                    expenses.expense_date::text AS expense_date, users.name AS paid_by_name
+             FROM expenses
+             JOIN users ON expenses.paid_by= users.id
+             WHERE expenses.group_id = $1
+             ORDER BY expenses.expense_date DESC`,
+            [id]);
+
+        res.json(result.rows);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Could not load expenses' });
+    }
+});
+
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });
